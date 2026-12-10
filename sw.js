@@ -1,10 +1,12 @@
-const CACHE_NAME = "bolhas-shell-v2";
+const CACHE_NAME = "bolhas-shell-v4";
 const APP_SHELL_URL = new URL("./", self.registration.scope).href;
 const PRECACHE_URLS = [
   APP_SHELL_URL,
   new URL("manifest.json", self.registration.scope).href,
   new URL("icon-192.png", self.registration.scope).href,
   new URL("icon-512.png", self.registration.scope).href,
+  new URL("icon-maskable-512.png", self.registration.scope).href,
+  new URL("privacy.html", self.registration.scope).href,
 ];
 const PRECACHE_PATHS = new Set(PRECACHE_URLS.map((url) => new URL(url).pathname));
 const APP_SHELL_PATH = new URL(APP_SHELL_URL).pathname;

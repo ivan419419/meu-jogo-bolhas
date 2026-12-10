@@ -1,27 +1,85 @@
 # Bolhas em Órbita
 
-Protótipo jogável de Bubble Shooter em Canvas, feito sem engine ou framework pesado. A lógica do tabuleiro continua separada do desenho: `game/browser.ts` importa `HexGrid` de `game/logica.ts`, movimento/encaixe de `game/tiro.ts` e resolução de grupos/queda de `game/estouro.ts`.
+Jogo de bubble shooter em Canvas, sem engine ou framework pesado. O motor, a interface, a campanha e o modo desafio ficam separados em módulos TypeScript compilados para um único `index.html`.
 
 ## Jogar
 
-Abra `index.html` diretamente no Chrome. O arquivo contém o motor compilado e não precisa de servidor, instalação ou conexão com a internet.
+- **Partida livre:** tabuleiro aleatório com 63 bolhas e 32 tiros.
+- **Campanha:** 20 fases com dificuldade crescente; o progresso é salvo no aparelho e a fase 20 encerra a campanha.
+- **Desafio:** o link `?desafio=<semente>` recria o mesmo tabuleiro, a mesma munição e a mesma sequência de sorteios para todas as pessoas.
+- **Controles:** toque/clique para lançar; `←`/`→` para mirar, `Espaço` para lançar, `X` para trocar, `P` para pausar e `M` para ligar/desligar o som.
+- **Pausa e áudio:** os botões no topo controlam som e pausa; a partida também pausa ao trocar de aba.
+- **Privacidade:** a política fica em `privacy.html`; a versão web usa apenas o Analytics da Vercel e a versão Android não inclui Analytics.
 
-Mova o ponteiro para ver a mira; clique ou toque no tabuleiro para disparar. A linha pontilhada prevê ricochetes. O botão **Trocar** alterna a bolha atual e a próxima. Grupos conectados de três ou mais estouram; bolhas sem ligação com o teto caem.
+## Desenvolvimento
 
-## Desafio por link
-
-Na página hospedada, toque em **Criar desafio** para iniciar uma partida com uma semente compartilhável. O link usa `?desafio=<semente>`; quem abrir o mesmo link recebe o mesmo tabuleiro e a mesma sequência determinística de sorteios, e **Jogar de novo** reinicia essa mesma partida. Ao terminar, **Compartilhar placar** envia a pontuação junto com o link. Os placares são comparados entre as pessoas — não há ranking ou servidor.
-
-O compartilhamento entre aparelhos requer que o jogo esteja em uma URL acessível, como a versão hospedada. Abrir `index.html` diretamente (`file://`) continua funcionando para jogar localmente, mas esse endereço não serve como link de desafio para outras pessoas. O modo normal continua aleatório e sem alterar o endereço até que um desafio seja criado ou aberto.
-
-## Regenerar o HTML após editar o TypeScript
-
-Com Node.js instalado, na pasta do projeto execute:
+Requisitos: Node.js, npm e, para Android, Java 21 + Android SDK.
 
 ```bash
 npm install
+npm test
 npm run check
 npm run build
 ```
 
-`npm run build` empacota `game/browser.ts` e seus imports reais no `index.html`. O modelo visual da página está em `scripts/index.template.html`.
+- `npm test` executa a suíte de regressão da campanha, desafio, áudio, pausa, compartilhamento e ciclo de vida da página.
+- `npm run check` roda o typecheck com TypeScript.
+- `npm run build` gera o `index.html` web com PWA, service worker e Analytics.
+- O modelo visual fica em `scripts/index.template.html`; o empacotamento em `scripts/build.mjs`.
+
+### Estrutura
+
+- `game/browser.ts`: entrada do jogo, desenho, HUD, campanha, áudio, pausa e compartilhamento.
+- `game/campanha.ts`: configuração das 20 fases e derivação determinística do desafio.
+- `game/audio.ts`: efeitos sintetizados com WebAudio e preferência de mudo.
+- `game/logica.ts`, `game/tiro.ts`, `game/estouro.ts`: tabuleiro hexagonal, movimento/encaixe e resolução de grupos.
+- `scripts/campanha.test.mjs`: testes com DOM e Canvas simulados.
+- `www/`: saída web usada pelo Capacitor (gerada por `npm run build:android`).
+
+## Android
+
+```bash
+npm run build:android
+npm run sync:android
+```
+
+`sync:android` gera `www/`, copia os assets e sincroniza o projeto em `android/` com o Capacitor. O build final é feito no GitHub Actions (`.github/workflows/build-android.yml`), que executa testes, typecheck, gera APK debug e AAB release assinado.
+
+- Package ID: `br.com.ivanmoreira.bolhas`
+- Versão: `versionCode 1`, `versionName "1.0.0"`
+- Debug: sufixo `.preview`
+- Orientação: retrato
+- Permissão de internet removida; o conteúdo roda localmente no WebView
+- Assinatura por variáveis `BOLHAS_UPLOAD_*`
+
+### Secrets do workflow
+
+Configure no repositório:
+
+- `KEYSTORE_BASE64`: keystore `.jks` completo em base64
+- `KEYSTORE_PASSWORD`
+- `KEY_ALIAS`
+- `KEY_PASSWORD`
+
+O workflow decodifica o keystore em `android/upload-keystore.jks`, assina o AAB e envia APK/AAB como artefatos. Sem os secrets, o AAB falha na etapa de assinatura.
+
+## Assets
+
+Os arquivos editáveis ficam em `assets/`:
+
+- `icon.svg` e `splash.svg`: arte principal
+- `icon-foreground.svg`: camada do ícone adaptativo Android
+- `store/icon.svg` e `store/icon-512.png`: ícone 512x512 sem transparência para a ficha da loja
+- `store/feature-graphic.svg`: gráfico 1024x500 para a ficha da loja
+
+Os PNGs de `icon-192.png`, `icon-512.png`, `assets/` e `android/app/src/main/res/` são gerados a partir dos SVGs. Para regenerar manualmente:
+
+```bash
+rsvg-convert -w 192 -h 192 assets/icon.svg -o icon-192.png
+rsvg-convert -w 512 -h 512 assets/icon.svg -o icon-512.png
+rsvg-convert -w 512 -h 512 assets/store/icon.svg -o icon-maskable-512.png
+rsvg-convert -w 512 -h 512 assets/store/icon.svg -o assets/store/icon-512.png
+rsvg-convert -w 1024 -h 500 assets/store/feature-graphic.svg -o assets/store/feature-graphic-1024x500.png
+```
+
+Para publicar na Google Play ainda é necessário capturar screenshots reais em telefone/emulador e preencher a ficha da loja e o formulário de Data Safety.

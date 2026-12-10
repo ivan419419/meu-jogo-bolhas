@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bg" cx="22%" cy="12%" r="105%">
+      <stop offset="0" stop-color="#1b2f60"/>
+      <stop offset="0.55" stop-color="#101b3e"/>
+      <stop offset="1" stop-color="#080d20"/>
+    </radialGradient>
+    <radialGradient id="coral" cx="34%" cy="27%" r="82%">
+      <stop offset="0" stop-color="#ffd4db"/>
+      <stop offset="0.38" stop-color="#ff7083"/>
+      <stop offset="0.78" stop-color="#ef425d"/>
+      <stop offset="1" stop-color="#a92843"/>
+    </radialGradient>
+    <radialGradient id="azul" cx="34%" cy="26%" r="82%">
+      <stop offset="0" stop-color="#d3f2ff"/>
+      <stop offset="0.38" stop-color="#64c0ff"/>
+      <stop offset="0.78" stop-color="#3a91e0"/>
+      <stop offset="1" stop-color="#1f63ad"/>
+    </radialGradient>
+    <radialGradient id="menta" cx="34%" cy="26%" r="82%">
+      <stop offset="0" stop-color="#d5fff2"/>
+      <stop offset="0.38" stop-color="#65e7bd"/>
+      <stop offset="0.78" stop-color="#35c79c"/>
+      <stop offset="1" stop-color="#13795f"/>
+    </radialGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <ellipse cx="512" cy="526" rx="334" ry="170" fill="none" stroke="#9bbcff" stroke-opacity="0.2" stroke-width="10" transform="rotate(-24 512 526)"/>
+  <ellipse cx="512" cy="526" rx="286" ry="136" fill="none" stroke="#ffd8a8" stroke-opacity="0.11" stroke-width="6" transform="rotate(26 512 526)"/>
+  <g filter="url(#glow)">
+    <circle cx="425" cy="458" r="146" fill="url(#coral)"/>
+    <circle cx="628" cy="544" r="126" fill="url(#azul)"/>
+    <circle cx="512" cy="654" r="110" fill="url(#menta)"/>
+  </g>
+  <circle cx="379" cy="404" r="38" fill="#ffffff" opacity="0.42"/>
+  <circle cx="594" cy="502" r="31" fill="#ffffff" opacity="0.38"/>
+  <circle cx="480" cy="618" r="25" fill="#ffffff" opacity="0.34"/>
+  <circle cx="464" cy="520" r="13" fill="#ffffff" opacity="0.5"/>
+  <circle cx="654" cy="586" r="10" fill="#ffffff" opacity="0.45"/>
+  <circle cx="548" cy="688" r="8" fill="#ffffff" opacity="0.4"/>
+</svg>

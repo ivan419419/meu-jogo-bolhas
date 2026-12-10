@@ -4,12 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d1429">
-  <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/icon-192.png">
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="/_vercel/insights/script.js"></script>
+  <meta name="description" content="Bolhas em Órbita: combine três bolhas da mesma cor em uma campanha de 20 fases ou desafie seus amigos com uma semente compartilhável.">
+  __PWA_HEAD__
+  __ANALYTICS_SCRIPT__
   <title>Bolhas em Órbita</title>
   <style>
     :root {
@@ -39,6 +36,13 @@
     .brand { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; color: #d9e3ff; }
     .brand-mark { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 32% 25%, #d8f6ff, #54b8ff 45%, #3451a1); box-shadow: 0 0 18px #58aaff55; }
     .tag { border: 1px solid rgba(143, 171, 245, .22); border-radius: 999px; padding: 6px 10px; color: #b8c8f4; font-size: 10px; font-weight: 800; letter-spacing: .09em; white-space: nowrap; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-button { min-height: 32px; padding: 0 10px; border-radius: 999px; color: #cbd7f5; background: rgba(40,56,98,.72); font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .icon-button[aria-pressed="true"] { color: #fff; border-color: rgba(190,208,255,.5); background: #315086; }
+    .pause-overlay { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: rgba(8,13,31,.76); backdrop-filter: blur(3px); text-align: center; }
+    .pause-overlay[hidden] { display: none; }
+    .pause-overlay p { margin: 0; font-size: 19px; font-weight: 850; letter-spacing: -.02em; }
+    .pause-overlay button { min-height: 44px; padding: 0 20px; color: #17203a; border: 0; background: linear-gradient(100deg, #a5f3d2, #92d9ff); }
     header { margin-bottom: 17px; }
     h1 { margin: 0; font-size: clamp(25px, 7vw, 34px); letter-spacing: -.045em; line-height: 1.08; }
     .intro { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
@@ -49,6 +53,7 @@
     .challenge-button { flex: 0 0 auto; padding: 0 12px; color: #17203a; border: 0; background: linear-gradient(100deg, #a5f3d2, #92d9ff); }
     .challenge-feedback { min-height: 0; margin: -5px 3px 9px; color: #a8d9ff; font-size: 10px; line-height: 1.35; text-align: center; }
     .challenge-feedback:empty { display: none; }
+    #challengeCard[hidden], #challengeFeedback[hidden] { display: none; }
     .hud { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .stat { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: 0 10px 28px rgba(0,0,0,.12); }
     .stat-label { display: block; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
@@ -75,12 +80,12 @@
     .actions { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 11px; }
     .restart { min-height: 47px; color: #17203a; border: 0; background: linear-gradient(100deg, #a5f3d2, #92d9ff); box-shadow: 0 8px 25px rgba(103,214,206,.15); }
     .restart:hover:not(:disabled) { background: linear-gradient(100deg, #b6f9dd, #a5e3ff); }
+    .campaign { min-height: 47px; color: #edf2ff; border-color: rgba(176,194,245,.28); background: linear-gradient(100deg, #354477, #4b3e80); }
+    .campaign:hover:not(:disabled) { background: linear-gradient(100deg, #40558f, #5b4b99); }
     .score-share { min-height: 47px; }
-    .tiktok-end { display: flex; align-items: center; justify-content: center; min-height: 43px; margin-top: 9px; padding: 0 14px; border: 1px solid rgba(176,194,245,.2); border-radius: 13px; color: #cbd7f5; background: rgba(40,56,98,.58); font-size: 12px; font-weight: 700; text-align: center; text-decoration: none; }
-    .tiktok-end:hover { border-color: rgba(190,208,255,.35); background: rgba(53,74,126,.66); }
-    .tiktok-end:focus-visible { outline: 3px solid #84c9ff; outline-offset: 2px; }
-    .tiktok-end[hidden] { display: none; }
     .help { margin: 15px 3px 0; color: #9caaca; font-size: 11px; line-height: 1.55; text-align: center; }
+    .intro-help { margin: 8px 0 0; }
+    .intro-help[hidden] { display: none; }
     .help strong { color: #d7e0fb; }
     .footer { margin-top: 12px; color: #7683a5; font-size: 10px; text-align: center; letter-spacing: .04em; }
     .footer a { color: #a8c5ff; text-decoration: underline; text-underline-offset: 2px; }
@@ -93,14 +98,18 @@
   <main class="app">
     <div class="topline">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Bolhas em Órbita</div>
-      <span class="tag">PROTÓTIPO JOGÁVEL</span>
+      <div class="top-actions">
+        <button class="icon-button" id="muteButton" type="button" aria-pressed="false" aria-label="Desativar som">Som</button>
+        <button class="icon-button" id="pauseButton" type="button" aria-pressed="false" aria-label="Pausar jogo">Pausar</button>
+      </div>
     </div>
     <header>
       <h1>Bolhas em Órbita</h1>
       <p class="intro">Um jogo de Ivan Moreira de Araujo</p>
+      <p class="help intro-help" id="introHelp">Combine três bolhas da mesma cor. Toque ou clique para lançar. Teclado: ← → para mirar, Espaço para lançar, X para trocar, P para pausar e M para o som.</p>
     </header>
 
-    <section class="challenge-card" aria-label="Desafio compartilhável">
+    <section class="challenge-card" id="challengeCard" aria-label="Desafio compartilhável">
       <div class="challenge-copy">
         <span class="challenge-label" id="challengeLabel">PARTIDA LIVRE</span>
         <p class="challenge-description" id="challengeDescription">Crie um link para todo mundo jogar a mesma fase.</p>
@@ -115,9 +124,13 @@
     </section>
 
     <section class="game-panel" aria-label="Área do jogo">
-      <div class="status-line" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="statusText">Mire e toque no tabuleiro para disparar</span></div>
+      <div class="status-line" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="statusText">Partida em andamento</span></div>
       <div class="canvas-wrap">
-        <canvas id="gameCanvas" aria-label="Tabuleiro de bolhas. Mova o ponteiro para mirar e clique ou toque para disparar."></canvas>
+        <canvas id="gameCanvas" tabindex="0" aria-describedby="introHelp" aria-label="Tabuleiro de bolhas. Clique ou toque para disparar. No teclado, setas para mirar, Espaço para disparar e X para trocar."></canvas>
+        <div class="pause-overlay" id="pauseOverlay" hidden>
+          <p>Jogo pausado</p>
+          <button id="resumeButton" type="button">Continuar</button>
+        </div>
       </div>
       <div class="ammo-bar" aria-label="Bolhas disponíveis">
         <div class="ammo"><span class="swatch" id="currentSwatch" aria-hidden="true"></span><span class="ammo-copy"><span class="ammo-label">Bolha atual</span><span class="ammo-name" id="currentName">—</span></span></div>
@@ -128,24 +141,15 @@
 
     <div class="actions">
       <button class="restart" id="restartButton" type="button">Jogar de novo</button>
+      <button class="campaign" id="campaignButton" type="button">Jogar campanha • 20 fases</button>
+      <button class="restart" id="nextCampaignButton" type="button" hidden>Próxima fase</button>
       <button class="score-share" id="scoreShareButton" type="button" hidden>Compartilhar placar</button>
-      <a class="tiktok-end" id="tiktokEndLink" href="https://tiktok.com/@achadosanosdourados" target="_blank" rel="noopener noreferrer" hidden>Seguir no TikTok @achadosanosdourados</a>
     </div>
-    <p class="help"><strong>Como jogar:</strong> a linha pontilhada mostra a mira. Toque ou clique onde quer lançar. Use <strong>Trocar</strong> para alternar entre a bolha atual e a próxima.</p>
-    <p class="footer">Um jogo de Ivan Moreira de Araujo • Siga no TikTok <a href="https://tiktok.com/@achadosanosdourados" target="_blank" rel="noopener noreferrer">@achadosanosdourados</a></p>
+    <p class="footer">Um jogo de Ivan Moreira de Araujo • <a href="./privacy.html">Política de privacidade</a></p>
   </main>
   <script>
-    /* O motor compilado de game/browser.ts e dos módulos game/*.ts é inserido aqui. */
     __GAME_BUNDLE__
   </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((error) => {
-          console.warn('Não foi possível registrar o service worker:', error);
-        });
-      });
-    }
-  </script>
+  __SERVICE_WORKER_SCRIPT__
 </body>
 </html>

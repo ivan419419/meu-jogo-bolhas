@@ -1,0 +1,12 @@
+{
+  "appId": "br.com.ivanmoreira.bolhas",
+  "appName": "Bolhas em Órbita",
+  "webDir": "www",
+  "backgroundColor": "#0d1429",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

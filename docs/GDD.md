@@ -217,7 +217,7 @@ Regras mínimas:
 
 ### 6.3 Anúncios e compras integradas
 
-Monetização é opcional e fica fora do protótipo de mecânica. Possibilidades futuras incluem anúncios recompensados voluntários e compra para remover anúncios. Qualquer anúncio recompensado deve informar a recompensa antes da exibição e concedê-la somente após confirmação válida do SDK.
+Monetização é opcional e fica fora do escopo desta versão. Possibilidades futuras incluem anúncios recompensados voluntários e compra para remover anúncios. Qualquer anúncio recompensado deve informar a recompensa antes da exibição e concedê-la somente após confirmação válida do SDK.
 
 Integrações com lojas e publicidade devem seguir as políticas atuais de Google Play e App Store, legislação aplicável, consentimento e regras de privacidade. Compras devem ser validadas pelo mecanismo apropriado da plataforma; benefícios permanentes, como remoção de anúncios, precisam ter restauração de compra. A interface nunca deve sugerir que o pagamento é obrigatório para vencer.
 
